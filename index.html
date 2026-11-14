@@ -420,6 +420,21 @@
           display: block;
         }
 
+        .preview-pinyin {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          font-family: var(--font-mono);
+          font-size: 0.85rem;
+          color: #a5f3fc;
+          background: rgba(56, 189, 248, 0.12);
+          border: 1px solid rgba(56, 189, 248, 0.28);
+          padding-inline: 0.65rem;
+          padding-block: 0.18rem;
+          border-radius: 7px;
+          margin-block-end: 0.55rem;
+        }
+
         .preview-source {
           font-size: 1.15rem;
           font-weight: 700;
@@ -441,7 +456,7 @@
           .cand-item {
             text-align: center;
             padding-block: 0.42rem;
-            padding-inline: 0.25rem;
+            padding-inline: 0.4rem;
             border-radius: 8px;
             font-size: 0.84rem;
             background: rgba(30, 41, 59, 0.65);
@@ -452,24 +467,32 @@
             text-overflow: ellipsis;
 
             &.active {
+              grid-column: span 2;
               background: rgba(56, 189, 248, 0.18);
               border-color: var(--accent-cyan);
               color: #fff;
-              font-weight: 600;
+              font-weight: 650;
             }
           }
         }
 
-        .preview-keys {
+        .preview-keyboard {
           display: grid;
-          grid-template-columns: repeat(10, minmax(0, 1fr));
-          gap: 0.45rem;
+          gap: 0.42rem;
+        }
+
+        .preview-keys {
+          display: flex;
+          justify-content: center;
+          gap: 0.42rem;
 
           .keycap {
+            flex: 1 1 0;
+            max-inline-size: 62px;
             text-align: center;
-            padding-block: 0.65rem;
+            padding-block: 0.58rem;
             border-radius: 10px;
-            font-size: 0.86rem;
+            font-size: 0.85rem;
             font-weight: 650;
             color: #e2e8f0;
             background: linear-gradient(180deg, rgba(51, 65, 85, 0.75), rgba(30, 41, 59, 0.95));
@@ -481,10 +504,16 @@
               border-color: rgba(56, 189, 248, 0.55);
             }
 
+            &.typed {
+              border-color: rgba(56, 189, 248, 0.5);
+              background: linear-gradient(180deg, rgba(14, 116, 144, 0.45), rgba(15, 23, 42, 0.95));
+              color: #bae6fd;
+            }
+
             &:active,
             &.glow {
               transform: translateY(2px);
-              box-shadow: 0 0 16px rgba(56, 189, 248, 0.3), 0 2px 0 rgba(2, 6, 23, 0.8);
+              box-shadow: 0 0 16px rgba(56, 189, 248, 0.38), 0 2px 0 rgba(2, 6, 23, 0.8);
               border-color: var(--accent-cyan);
               color: #fff;
             }
@@ -497,8 +526,9 @@
           grid-template-columns: repeat(4, minmax(0, 1fr));
         }
 
-        .preview-shell .preview-keys {
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+        .preview-shell .preview-keys .keycap {
+          padding-block: 0.48rem;
+          font-size: 0.78rem;
         }
       }
 
@@ -944,41 +974,65 @@
 
           <div class="preview-display">
             <div class="scene-panel" data-scene="zh2en">
+              <div class="preview-pinyin">简拼输入：qzygwcs</div>
               <div class="preview-source">轻舟已过万重山</div>
               <div class="preview-target">My light skiff has already glided past ten thousand layered peaks.</div>
             </div>
             <div class="scene-panel" data-scene="zh2ja">
+              <div class="preview-pinyin">简拼输入：wshjtyqqngsjgg</div>
               <div class="preview-source">晚上好，今天一起去哪个世界逛逛？</div>
               <div class="preview-target">こんばんは、今日はどのワールドへ遊びに行きましょうか？</div>
             </div>
             <div class="scene-panel" data-scene="hud">
+              <div class="preview-pinyin">WASAPI 游戏语音捕获</div>
               <div class="preview-source">🎙️ [HUD 实时捕获] "Hey, wait for me at the mirror!"</div>
               <div class="preview-target">中文抬头字幕：嘿，在镜子那儿等我一下！</div>
             </div>
           </div>
 
           <div class="preview-cands">
-            <div class="cand-item active">1. 轻舟</div>
-            <div class="cand-item">2. 轻重</div>
-            <div class="cand-item">3. 青州</div>
-            <div class="cand-item">4. 庆州</div>
-            <div class="cand-item">5. 倾轴</div>
-            <div class="cand-item">6. 清昼</div>
-            <div class="cand-item">7. 晴昼</div>
-            <div class="cand-item">8. 轻昼</div>
+            <div class="cand-item active">1. 轻舟已过万重山</div>
+            <div class="cand-item">2. 轻舟</div>
+            <div class="cand-item">3. 轻重</div>
+            <div class="cand-item">4. 青州</div>
+            <div class="cand-item">5. 庆州</div>
+            <div class="cand-item">6. 倾轴</div>
+            <div class="cand-item">7. 清昼</div>
           </div>
 
-          <div class="preview-keys" aria-label="模拟按键">
-            <button type="button" class="keycap">Q</button>
-            <button type="button" class="keycap">W</button>
-            <button type="button" class="keycap glow">E</button>
-            <button type="button" class="keycap">R</button>
-            <button type="button" class="keycap">T</button>
-            <button type="button" class="keycap">Y</button>
-            <button type="button" class="keycap">U</button>
-            <button type="button" class="keycap">I</button>
-            <button type="button" class="keycap">O</button>
-            <button type="button" class="keycap">P</button>
+          <div class="preview-keyboard" aria-label="模拟键盘输入 qzygwcs">
+            <div class="preview-keys">
+              <button type="button" class="keycap typed">Q</button>
+              <button type="button" class="keycap typed">W</button>
+              <button type="button" class="keycap">E</button>
+              <button type="button" class="keycap">R</button>
+              <button type="button" class="keycap">T</button>
+              <button type="button" class="keycap typed">Y</button>
+              <button type="button" class="keycap">U</button>
+              <button type="button" class="keycap">I</button>
+              <button type="button" class="keycap">O</button>
+              <button type="button" class="keycap">P</button>
+            </div>
+            <div class="preview-keys">
+              <button type="button" class="keycap">A</button>
+              <button type="button" class="keycap typed glow">S</button>
+              <button type="button" class="keycap">D</button>
+              <button type="button" class="keycap">F</button>
+              <button type="button" class="keycap typed">G</button>
+              <button type="button" class="keycap">H</button>
+              <button type="button" class="keycap">J</button>
+              <button type="button" class="keycap">K</button>
+              <button type="button" class="keycap">L</button>
+            </div>
+            <div class="preview-keys">
+              <button type="button" class="keycap typed">Z</button>
+              <button type="button" class="keycap">X</button>
+              <button type="button" class="keycap typed">C</button>
+              <button type="button" class="keycap">V</button>
+              <button type="button" class="keycap">B</button>
+              <button type="button" class="keycap">N</button>
+              <button type="button" class="keycap">M</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1248,7 +1302,7 @@
     }
 
     // 6. Lightweight interactive feedback on simulated VR keycaps
-    const keysContainer = document.querySelector('.preview-keys');
+    const keysContainer = document.querySelector('.preview-keyboard');
     keysContainer?.addEventListener('click', (e) => {
       const key = e.target.closest('.keycap');
       if (!key) return;
