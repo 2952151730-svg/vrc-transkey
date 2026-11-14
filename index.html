@@ -1,526 +1,878 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VRC-TransKey v1.3.1 — VRChat Spatial Cyber-Glass 中文拼音键盘、语音转文字与实时翻译终端</title>
-  <meta name="description" content="专为 VRChat 打造的 Spatial Cyber-Glass 空间悬浮中文拼音输入法、语音转文字直发与实时多语翻译 HUD 终端。内置 8,757 规范单字 + 10万核心高频词库，0.6 秒冷启动，支持 Gemini、Groq Whisper、DeepSeek 与 OSC 直连。" />
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRC-TransKey v1.3.1 — VRChat &amp; SteamVR 空间悬浮键盘与实时翻译</title>
+  <meta name="description" content="专为 SteamVR 与 Virtual Desktop 打造的轻量级空间悬浮拼音键盘、语音转文字直发与游戏内语音 HUD 实时翻译终端。">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="logo.png">
   <style>
+    @layer reset, base, components, animations, utilities;
+
     :root {
-      --bg: #070b14;
-      --bg-elevated: rgba(15, 23, 42, 0.72);
-      --glass-border: rgba(148, 163, 184, 0.16);
-      --glass-highlight: rgba(56, 189, 248, 0.35);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --violet: #a78bfa;
-      --emerald: #34d399;
-      --radius: 18px;
+      color-scheme: dark;
+      /* Tier 1 & 2: Design Tokens */
+      --bg-canvas: #060913;
+      --bg-surface: rgba(15, 23, 42, 0.72);
+      --bg-surface-strong: #0f172a;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.45);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #818cf8;
+      --accent-emerald: #10b981;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --container-max: 1120px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background:
-        radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.16), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(167, 139, 250, 0.16), transparent 38%),
-        radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.08), transparent 42%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 11, 20, 0.76);
-      border-bottom: 1px solid var(--glass-border);
-    }
-
-    .nav {
-      height: 68px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 700;
-      font-size: 1.08rem;
-      letter-spacing: 0.01em;
-    }
-
-    .brand img {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-    }
-
-    .brand-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 9px;
-      border-radius: 999px;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    .nav-cta {
-      padding: 8px 16px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.22));
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--text) !important;
-      font-weight: 600;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-
-    .nav-cta:hover {
-      transform: translateY(-1px);
-      border-color: var(--cyan);
-    }
-
-    /* Hero */
-    .hero {
-      padding: 84px 0 56px;
-      text-align: center;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-      margin-bottom: 22px;
-    }
-
-    .pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-    }
-
-    h1 {
-      font-size: clamp(2.15rem, 4.6vw, 3.6rem);
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin-bottom: 18px;
-    }
-
-    .gradient-text {
-      background: linear-gradient(120deg, #e2e8f0 10%, var(--cyan) 52%, var(--violet) 95%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero-sub {
-      max-width: 720px;
-      margin: 0 auto 34px;
-      font-size: 1.06rem;
-      color: var(--muted);
-    }
-
-    .hero-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 48px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 26px;
-      border-radius: 12px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      color: #fff;
-      box-shadow: 0 10px 30px rgba(14, 165, 233, 0.28);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.38);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      transform: translateY(-2px);
-      border-color: var(--glass-highlight);
-    }
-
-    /* Metrics Bar */
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 72px;
-    }
-
-    .metric-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 20px 16px;
-      backdrop-filter: blur(12px);
-    }
-
-    .metric-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .metric-value span {
-      color: var(--cyan);
-    }
-
-    .metric-label {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Mockup Preview */
-    .preview-shell {
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      margin-bottom: 84px;
-      text-align: left;
-    }
-
-    .preview-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-    }
-
-    .preview-status {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      padding: 3px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--cyan);
-      border: 1px solid rgba(56, 189, 248, 0.26);
-    }
-
-    .badge-violet {
-      background: rgba(167, 139, 250, 0.14);
-      color: var(--violet);
-      border-color: rgba(167, 139, 250, 0.28);
-    }
-
-    .preview-display {
-      background: rgba(7, 11, 20, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 14px;
-    }
-
-    .preview-cn {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #f8fafc;
-      margin-bottom: 4px;
-    }
-
-    .preview-en {
-      font-size: 0.9rem;
-      color: var(--cyan);
-    }
-
-    .preview-cands {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .cand-item {
-      text-align: center;
-      padding: 7px 6px;
-      border-radius: 9px;
-      font-size: 0.85rem;
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      color: #e2e8f0;
-    }
-
-    .cand-item.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.52);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .preview-keys {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 8px;
-    }
-
-    .keycap {
-      text-align: center;
-      padding: 11px 0;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      background: linear-gradient(180deg, rgba(51, 65, 85, 0.72), rgba(30, 41, 59, 0.92));
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 4px 0 rgba(2, 6, 23, 0.75);
-    }
-
-    .keycap.glow {
-      border-color: rgba(56, 189, 248, 0.68);
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.26), 0 4px 0 rgba(2, 6, 23, 0.75);
-      color: #fff;
-    }
-
-    /* Sections */
-    section {
-      padding: 36px 0 64px;
-    }
-
-    .section-head {
-      text-align: center;
-      max-width: 680px;
-      margin: 0 auto 40px;
-    }
-
-    .section-head h2 {
-      font-size: clamp(1.6rem, 3vw, 2.2rem);
-      font-weight: 750;
-      margin-bottom: 10px;
-    }
-
-    .section-head p {
-      color: var(--muted);
-      font-size: 0.98rem;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius);
-      padding: 26px 24px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--glass-highlight);
-    }
-
-    .card-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      margin-bottom: 14px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .card h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .card p {
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    /* Steps */
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .step-num {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--cyan);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--glass-border);
-      padding: 34px 0 44px;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .footer-links a:hover {
-      color: var(--text);
-    }
-
-    @media (max-width: 900px) {
-      .metrics,
-      .grid-3,
-      .steps {
-        grid-template-columns: repeat(2, 1fr);
+    @layer reset {
+      html {
+        scroll-behavior: smooth;
+        scrollbar-gutter: stable;
       }
-      .preview-cands {
-        grid-template-columns: repeat(4, 1fr);
+
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background-color: var(--bg-canvas);
+        background-image:
+          radial-gradient(60% 45% at 18% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+          radial-gradient(50% 40% at 85% 12%, rgba(129, 140, 248, 0.12), transparent 70%);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-block-size: 100dvb;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1, h2, h3, p, ul, ol {
+        margin: 0;
+      }
+
+      ul {
+        padding: 0;
+        list-style: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      img, svg {
+        display: block;
       }
     }
 
-    @media (max-width: 600px) {
-      .nav-links {
+    @layer base {
+      .container {
+        inline-size: min(100% - 2.5rem, var(--container-max));
+        margin-inline: auto;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.88em;
+        padding-inline: 0.4em;
+        padding-block: 0.12em;
+        border-radius: 6px;
+        background: rgba(56, 189, 248, 0.1);
+        border: 1px solid rgba(56, 189, 248, 0.22);
+        color: #bae6fd;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 3px;
+      }
+    }
+
+    @layer components {
+      /* Header & Navigation */
+      .site-header {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 20;
+        background: rgba(6, 9, 19, 0.78);
+        backdrop-filter: blur(14px);
+        border-block-end: 1px solid var(--border-subtle);
+
+        .nav-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          padding-block: 0.9rem;
+        }
+
+        .brand {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.7rem;
+          font-weight: 750;
+          font-size: 1.08rem;
+          letter-spacing: -0.02em;
+
+          img {
+            border-radius: 9px;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+          }
+        }
+
+        .brand-tag {
+          font-size: 0.72rem;
+          font-weight: 600;
+          color: var(--accent-cyan);
+          background: rgba(56, 189, 248, 0.12);
+          border: 1px solid rgba(56, 189, 248, 0.3);
+          padding-inline: 0.55rem;
+          padding-block: 0.12rem;
+          border-radius: var(--radius-pill);
+        }
+
+        .nav-links {
+          display: flex;
+          align-items: center;
+          gap: 1.4rem;
+          font-size: 0.92rem;
+          color: var(--text-muted);
+
+          a:hover {
+            color: var(--text-primary);
+          }
+        }
+
+        .nav-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          padding-inline: 0.95rem;
+          padding-block: 0.48rem;
+          border-radius: 10px;
+          background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+          border: 1px solid var(--border-accent);
+          color: var(--text-primary);
+          font-weight: 600;
+          transition: background-color 0.2s ease, border-color 0.2s ease;
+
+          &:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.28);
+          }
+        }
+      }
+
+      /* Hero Section */
+      .hero {
+        padding-block: clamp(3rem, 7vw, 5.2rem) clamp(2.5rem, 5vw, 4rem);
+        text-align: center;
+
+        .release-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.55rem;
+          padding-inline: 0.95rem;
+          padding-block: 0.36rem;
+          border-radius: var(--radius-pill);
+          font-size: 0.84rem;
+          color: #bae6fd;
+          background: rgba(56, 189, 248, 0.1);
+          border: 1px solid rgba(56, 189, 248, 0.28);
+          margin-block-end: 1.4rem;
+
+          .dot {
+            inline-size: 8px;
+            block-size: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 10px var(--accent-emerald);
+          }
+        }
+
+        h1 {
+          font-size: clamp(2rem, 1.3rem + 3vw, 3.35rem);
+          font-weight: 800;
+          line-height: 1.18;
+          letter-spacing: -0.03em;
+          max-inline-size: 18ch;
+          margin-inline: auto;
+          margin-block-end: 1.15rem;
+
+          .gradient-text {
+            display: block;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+          }
+        }
+
+        .hero-sub {
+          max-inline-size: 64ch;
+          margin-inline: auto;
+          color: var(--text-muted);
+          font-size: clamp(0.98rem, 0.9rem + 0.35vw, 1.12rem);
+          margin-block-end: 2rem;
+        }
+
+        .hero-actions {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.85rem;
+          margin-block-end: 2.8rem;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding-inline: 1.35rem;
+        padding-block: 0.78rem;
+        border-radius: var(--radius-md);
+        font-weight: 650;
+        font-size: 0.95rem;
+        border: 1px solid transparent;
+        transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+        }
+
+        &.btn-primary {
+          background: linear-gradient(135deg, #0ea5e9, #6366f1);
+          color: #fff;
+          box-shadow: 0 8px 24px rgba(14, 165, 233, 0.28);
+        }
+
+        &.btn-secondary {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: var(--border-subtle);
+
+          &:hover {
+            border-color: var(--border-accent);
+            background: rgba(56, 189, 248, 0.1);
+          }
+        }
+      }
+
+      /* Metrics Strip */
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1rem;
+        margin-block-end: 2.5rem;
+        text-align: start;
+
+        .metric-card {
+          background: var(--bg-surface);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-md);
+          padding: 1.15rem 1.25rem;
+          backdrop-filter: blur(10px);
+
+          .metric-value {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-block-end: 0.2rem;
+
+            span {
+              color: var(--accent-cyan);
+            }
+          }
+
+          .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+          }
+        }
+      }
+
+      /* Interactive Spatial Cyber-Glass Preview with Container Queries */
+      .preview-wrapper {
+        container: preview / inline-size;
+      }
+
+      .preview-shell {
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(9, 13, 27, 0.96));
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: var(--radius-lg);
+        padding: clamp(1rem, 3cqi, 1.5rem);
+        box-shadow: 0 24px 60px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        text-align: start;
+
+        .preview-topbar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          margin-block-end: 1rem;
+          font-size: 0.82rem;
+          color: var(--text-muted);
+        }
+
+        .preview-badges {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .info-trigger {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          padding-inline: 0.6rem;
+          padding-block: 0.22rem;
+          border-radius: var(--radius-pill);
+          font-size: 0.78rem;
+          font-weight: 600;
+          background: rgba(56, 189, 248, 0.12);
+          border: 1px solid rgba(56, 189, 248, 0.3);
+          color: #bae6fd;
+
+          &:hover {
+            background: rgba(56, 189, 248, 0.22);
+          }
+
+          &.violet {
+            background: rgba(129, 140, 248, 0.14);
+            border-color: rgba(129, 140, 248, 0.35);
+            color: #c7d2fe;
+          }
+        }
+
+        /* Pure CSS Scenario Switcher using :has(:checked) */
+        .scenario-tabs {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.45rem;
+        }
+
+        .scenario-pill {
+          display: inline-flex;
+          align-items: center;
+          padding-inline: 0.75rem;
+          padding-block: 0.28rem;
+          border-radius: var(--radius-pill);
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--text-muted);
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid var(--border-subtle);
+          cursor: pointer;
+          transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+          input {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            opacity: 0;
+            pointer-events: none;
+          }
+
+          &:has(:checked) {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--accent-cyan);
+            color: #fff;
+          }
+
+          &:has(:focus-visible) {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: 2px;
+          }
+        }
+
+        .preview-display {
+          background: rgba(2, 6, 23, 0.68);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-md);
+          padding: 1rem 1.15rem;
+          margin-block-end: 0.9rem;
+
+          .scene-panel {
+            display: none;
+          }
+        }
+
+        /* Show matching scene via :has() without JS class toggling */
+        &:has(input[value="zh2en"]:checked) .scene-panel[data-scene="zh2en"],
+        &:has(input[value="zh2ja"]:checked) .scene-panel[data-scene="zh2ja"],
+        &:has(input[value="hud"]:checked) .scene-panel[data-scene="hud"] {
+          display: block;
+        }
+
+        .preview-source {
+          font-size: 1.15rem;
+          font-weight: 700;
+          margin-block-end: 0.3rem;
+        }
+
+        .preview-target {
+          font-size: 0.96rem;
+          color: var(--accent-cyan);
+          font-family: var(--font-mono);
+        }
+
+        .preview-cands {
+          display: grid;
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          gap: 0.45rem;
+          margin-block-end: 0.85rem;
+
+          .cand-item {
+            text-align: center;
+            padding-block: 0.42rem;
+            padding-inline: 0.25rem;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            &.active {
+              background: rgba(56, 189, 248, 0.18);
+              border-color: var(--accent-cyan);
+              color: #fff;
+              font-weight: 600;
+            }
+          }
+        }
+
+        .preview-keys {
+          display: grid;
+          grid-template-columns: repeat(10, minmax(0, 1fr));
+          gap: 0.45rem;
+
+          .keycap {
+            text-align: center;
+            padding-block: 0.65rem;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 650;
+            color: #e2e8f0;
+            background: linear-gradient(180deg, rgba(51, 65, 85, 0.75), rgba(30, 41, 59, 0.95));
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 4px 0 rgba(2, 6, 23, 0.8);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+
+            &:hover {
+              border-color: rgba(56, 189, 248, 0.55);
+            }
+
+            &:active,
+            &.glow {
+              transform: translateY(2px);
+              box-shadow: 0 0 16px rgba(56, 189, 248, 0.3), 0 2px 0 rgba(2, 6, 23, 0.8);
+              border-color: var(--accent-cyan);
+              color: #fff;
+            }
+          }
+        }
+      }
+
+      @container preview (inline-size < 680px) {
+        .preview-shell .preview-cands {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .preview-shell .preview-keys {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+      }
+
+      /* Content Sections */
+      .content-section {
+        padding-block: clamp(2.5rem, 5vw, 4.2rem);
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto 460px;
+
+        .section-head {
+          text-align: center;
+          max-inline-size: 62ch;
+          margin-inline: auto;
+          margin-block-end: 2.4rem;
+
+          h2 {
+            font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.15rem);
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            margin-block-end: 0.65rem;
+          }
+
+          p {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+          }
+        }
+      }
+
+      /* Card Grid with Subgrid Alignment */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 1.25rem;
+      }
+
+      .feature-card {
+        display: grid;
+        /* Fallback for browsers without subgrid */
+        grid-template-rows: auto auto 1fr;
+        grid-template-rows: subgrid;
+        grid-row: span 3;
+        row-gap: 0.7rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.55rem 1.45rem;
+        backdrop-filter: blur(10px);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+
+        &:hover {
+          transform: translateY(-3px);
+          border-color: var(--border-accent);
+        }
+
+        .card-icon {
+          inline-size: 42px;
+          block-size: 42px;
+          border-radius: 11px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.25rem;
+          background: rgba(56, 189, 248, 0.12);
+          border: 1px solid rgba(56, 189, 248, 0.28);
+        }
+
+        .step-num {
+          font-size: 0.78rem;
+          font-weight: 750;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--accent-cyan);
+          font-family: var(--font-mono);
+        }
+
+        h3 {
+          font-size: 1.08rem;
+          font-weight: 700;
+        }
+
+        p {
+          font-size: 0.92rem;
+          color: var(--text-muted);
+        }
+      }
+
+      /* Native Exclusive Accordion (<details name="faq">) */
+      .faq-list {
+        max-inline-size: 820px;
+        margin-inline: auto;
+        display: grid;
+        gap: 0.85rem;
+
+        details {
+          background: var(--bg-surface);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-md);
+          padding-inline: 1.25rem;
+          padding-block: 0.95rem;
+          transition: border-color 0.2s ease;
+
+          &[open] {
+            border-color: var(--border-accent);
+          }
+
+          summary {
+            font-weight: 650;
+            font-size: 1rem;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+
+            &::after {
+              content: "+";
+              font-family: var(--font-mono);
+              font-size: 1.2rem;
+              color: var(--accent-cyan);
+              transition: transform 0.2s ease;
+            }
+          }
+
+          &[open] summary::after {
+            transform: rotate(45deg);
+          }
+
+          .faq-body {
+            padding-block-start: 0.8rem;
+            color: var(--text-muted);
+            font-size: 0.93rem;
+            border-block-start: 1px solid var(--border-subtle);
+            margin-block-start: 0.8rem;
+          }
+        }
+      }
+
+      /* Native Popover Styling */
+      [popover] {
+        max-inline-size: 320px;
+        padding: 1rem 1.15rem;
+        border-radius: var(--radius-md);
+        background: #0f172a;
+        color: var(--text-primary);
+        border: 1px solid var(--border-accent);
+        box-shadow: 0 18px 45px rgba(2, 6, 23, 0.75);
+        font-size: 0.88rem;
+        line-height: 1.55;
+
+        h4 {
+          margin: 0 0 0.35rem;
+          font-size: 0.95rem;
+          color: var(--accent-cyan);
+        }
+
+        p {
+          color: var(--text-muted);
+        }
+      }
+
+      /* Native Modal Dialog */
+      dialog {
+        margin: auto;
+        max-inline-size: min(92vw, 560px);
+        border: 1px solid var(--border-accent);
+        border-radius: var(--radius-lg);
+        background: #0c1326;
+        color: var(--text-primary);
+        padding: 1.6rem;
+        box-shadow: 0 28px 70px rgba(2, 6, 23, 0.85);
+
+        &:modal {
+          overscroll-behavior: contain;
+        }
+
+        &::backdrop {
+          overflow: hidden;
+          overscroll-behavior: contain;
+          background-color: rgba(2, 6, 23, 0.65);
+          backdrop-filter: blur(4px);
+        }
+
+        .dialog-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          margin-block-end: 1rem;
+
+          h2 {
+            font-size: 1.25rem;
+            font-weight: 750;
+          }
+        }
+
+        .dialog-close {
+          inline-size: 32px;
+          block-size: 32px;
+          border-radius: 8px;
+          border: 1px solid var(--border-subtle);
+          background: rgba(255, 255, 255, 0.05);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.1rem;
+
+          &:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.15);
+          }
+        }
+
+        .dialog-steps {
+          display: grid;
+          gap: 0.85rem;
+          margin-block-end: 1.4rem;
+          font-size: 0.92rem;
+          color: var(--text-muted);
+
+          li {
+            padding: 0.75rem 0.9rem;
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+
+            strong {
+              color: var(--text-primary);
+            }
+          }
+        }
+
+        .dialog-actions {
+          display: flex;
+          justify-content: flex-end;
+          gap: 0.75rem;
+        }
+      }
+
+      /* Footer */
+      .site-footer {
+        border-block-start: 1px solid var(--border-subtle);
+        padding-block: 2.2rem 2.8rem;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+
+        .footer-inner {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .footer-links {
+          display: flex;
+          gap: 1.25rem;
+
+          a:hover {
+            color: var(--text-primary);
+          }
+        }
+      }
+    }
+
+    @layer animations {
+      /* Top-layer animations with @starting-style & discrete transitions */
+      dialog,
+      [popover] {
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.25s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+
+        @media (prefers-reduced-motion: no-preference) {
+          transform: scale(0.95);
+        }
+      }
+
+      dialog::backdrop {
+        background-color: rgba(2, 6, 23, 0);
+        transition-property: background-color, display, overlay;
+        transition-duration: 0.25s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+      }
+
+      :is(dialog[open], [popover]:where(:popover-open, .\:popover-open)):where(:not([data-closing])) {
+        opacity: 1;
+
+        @starting-style {
+          opacity: 0;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          transform: scale(1);
+
+          @starting-style {
+            transform: scale(0.95);
+          }
+        }
+
+        &::backdrop {
+          background-color: rgba(2, 6, 23, 0.65);
+
+          @starting-style {
+            background-color: rgba(2, 6, 23, 0);
+          }
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        dialog,
+        [popover] {
+          transition-duration: 0.1s;
+        }
+      }
+
+      /* Scroll-Driven Animations for Feature Cards */
+      @media (prefers-reduced-motion: no-preference) {
+        @supports ((animation-timeline: view()) and (animation-range: entry)) {
+          @keyframes card-reveal {
+            from {
+              opacity: 0.15;
+              transform: translateY(20px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+
+          .reveal-card {
+            animation: card-reveal auto linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 35%;
+          }
+        }
+      }
+    }
+
+    @media (max-width: 720px) {
+      .site-header .nav-links a:not(.nav-cta) {
         display: none;
-      }
-      .metrics,
-      .grid-3,
-      .steps {
-        grid-template-columns: 1fr;
-      }
-      .preview-keys {
-        grid-template-columns: repeat(5, 1fr);
       }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
+  <header class="site-header">
+    <div class="container nav-bar">
       <a href="#" class="brand">
-        <img src="logo.png" alt="VRC-TransKey" />
+        <img src="logo.png" alt="VRC-TransKey Logo" width="32" height="32" fetchpriority="high">
         <span>VRC-TransKey</span>
         <span class="brand-tag">v1.3.1</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="主导航">
         <a href="#features">核心特性</a>
         <a href="#architecture">v1.3.1 升级</a>
         <a href="#quickstart">快速上手</a>
-        <a href="https://github.com/2952151730-svg/vrc-transkey" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener" class="nav-cta">下载发行版</a>
+        <a href="#faq">常见问题</a>
+        <a href="https://github.com/2952151730-svg/vrc-transkey" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener noreferrer" class="nav-cta">下载发行版</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="pill">
-        <span class="pill-dot"></span>
-        v1.3.1 现已发布 · 语音转文字直发 · 游戏语音 HUD 翻译 · 10 万核心精简词库
+      <div class="release-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span>v1.3.1 现已发布 · 语音转文字直发 · 游戏语音 HUD 翻译 · 10 万核心词库</span>
       </div>
       <h1>
         不用摘下头显，
@@ -531,10 +883,13 @@
         支持麦克风语音转文字直发 Chatbox、游戏内语音实时翻译 HUD 抬头显示，以及 8,757 规范单字 + 10 万核心高频词库。
       </p>
       <div class="hero-actions">
-        <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener" class="btn btn-primary">
+        <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
           下载 VRC-TransKey v1.3.1
         </a>
-        <a href="https://github.com/2952151730-svg/vrc-transkey" target="_blank" rel="noopener" class="btn btn-secondary">
+        <button type="button" class="btn btn-secondary" command="show-modal" commandfor="osc-guide-dialog">
+          OSC 配置与桌面预览指南
+        </button>
+        <a href="https://github.com/2952151730-svg/vrc-transkey" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
           查看源码与文档
         </a>
       </div>
@@ -542,7 +897,7 @@
       <div class="metrics">
         <div class="metric-card">
           <div class="metric-value"><span>103,886</span> 词条</div>
-          <div class="metric-label">8,757 规范单字 + 10万核心高频词组</div>
+          <div class="metric-label">8,757 规范单字 + 10 万核心高频词组</div>
         </div>
         <div class="metric-card">
           <div class="metric-value"><span>~130</span> MB</div>
@@ -558,139 +913,348 @@
         </div>
       </div>
 
-      <div class="preview-shell" aria-label="Spatial Cyber-Glass 键盘预览示意">
-        <div class="preview-topbar">
-          <div class="preview-status">
-            <span class="badge">Spatial Cyber-Glass</span>
-            <span class="badge badge-violet">OSC 127.0.0.1:9000</span>
-            <span>VD / SteamVR 智能射线隔离已启用</span>
+      <div class="preview-wrapper">
+        <div class="preview-shell" aria-label="Spatial Cyber-Glass 键盘交互预览">
+          <div class="preview-topbar">
+            <div class="preview-badges">
+              <button type="button" class="info-trigger" popovertarget="pop-glass">
+                Spatial Cyber-Glass
+              </button>
+              <button type="button" class="info-trigger violet" popovertarget="pop-osc">
+                OSC 127.0.0.1:9000
+              </button>
+              <span>VD / SteamVR 智能射线隔离已启用</span>
+            </div>
+
+            <div class="scenario-tabs" role="radiogroup" aria-label="预览模式切换">
+              <label class="scenario-pill">
+                <input type="radio" name="preview-scene" value="zh2en" checked>
+                中 → 英拼音
+              </label>
+              <label class="scenario-pill">
+                <input type="radio" name="preview-scene" value="zh2ja">
+                中 → 日翻译
+              </label>
+              <label class="scenario-pill">
+                <input type="radio" name="preview-scene" value="hud">
+                游戏语音 HUD
+              </label>
+            </div>
           </div>
-          <div class="preview-status">
-            <span>翻译引擎：DeepSeek / Google / Gemini</span>
+
+          <div class="preview-display">
+            <div class="scene-panel" data-scene="zh2en">
+              <div class="preview-source">轻舟已过万重山</div>
+              <div class="preview-target">My light skiff has already glided past ten thousand layered peaks.</div>
+            </div>
+            <div class="scene-panel" data-scene="zh2ja">
+              <div class="preview-source">晚上好，今天一起去哪个世界逛逛？</div>
+              <div class="preview-target">こんばんは、今日はどのワールドへ遊びに行きましょうか？</div>
+            </div>
+            <div class="scene-panel" data-scene="hud">
+              <div class="preview-source">🎙️ [HUD 实时捕获] "Hey, wait for me at the mirror!"</div>
+              <div class="preview-target">中文抬头字幕：嘿，在镜子那儿等我一下！</div>
+            </div>
           </div>
-        </div>
-        <div class="preview-display">
-          <div class="preview-cn">轻舟已过万重山</div>
-          <div class="preview-en">My light skiff has already glided past ten thousand layered peaks.</div>
-        </div>
-        <div class="preview-cands">
-          <div class="cand-item active">1. 轻舟</div>
-          <div class="cand-item">2. 轻重</div>
-          <div class="cand-item">3. 青州</div>
-          <div class="cand-item">4. 庆州</div>
-          <div class="cand-item">5. 倾轴</div>
-          <div class="cand-item">6. 清昼</div>
-          <div class="cand-item">7. 晴昼</div>
-          <div class="cand-item">8. 轻昼</div>
-        </div>
-        <div class="preview-keys">
-          <div class="keycap">Q</div>
-          <div class="keycap">W</div>
-          <div class="keycap glow">E</div>
-          <div class="keycap">R</div>
-          <div class="keycap">T</div>
-          <div class="keycap">Y</div>
-          <div class="keycap">U</div>
-          <div class="keycap">I</div>
-          <div class="keycap">O</div>
-          <div class="keycap">P</div>
+
+          <div class="preview-cands">
+            <div class="cand-item active">1. 轻舟</div>
+            <div class="cand-item">2. 轻重</div>
+            <div class="cand-item">3. 青州</div>
+            <div class="cand-item">4. 庆州</div>
+            <div class="cand-item">5. 倾轴</div>
+            <div class="cand-item">6. 清昼</div>
+            <div class="cand-item">7. 晴昼</div>
+            <div class="cand-item">8. 轻昼</div>
+          </div>
+
+          <div class="preview-keys" aria-label="模拟按键">
+            <button type="button" class="keycap">Q</button>
+            <button type="button" class="keycap">W</button>
+            <button type="button" class="keycap glow">E</button>
+            <button type="button" class="keycap">R</button>
+            <button type="button" class="keycap">T</button>
+            <button type="button" class="keycap">Y</button>
+            <button type="button" class="keycap">U</button>
+            <button type="button" class="keycap">I</button>
+            <button type="button" class="keycap">O</button>
+            <button type="button" class="keycap">P</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="features">
+    <section id="features" class="content-section">
       <div class="section-head">
         <h2>为 VR 社交而生的输入与翻译体验</h2>
         <p>兼顾头显内清晰度、流畅度与跨语言沟通效率，无需切出桌面即可流畅聊天。</p>
       </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-icon">🎙️</div>
-          <h3>语音转文字直发 & 游戏 HUD</h3>
+      <div class="card-grid">
+        <article class="feature-card reveal-card">
+          <div class="card-icon" aria-hidden="true">🎙️</div>
+          <h3>语音转文字直发 &amp; 游戏 HUD</h3>
           <p>支持麦克风语音转文字并翻译直发 Chatbox，同时通过 WASAPI 捕获游戏内队友语音，实时翻译成中文悬浮显示在头显 HUD 或左/右手上。</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">🎛️</div>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="card-icon" aria-hidden="true">🎛️</div>
           <h3>四栏模块化控制中心</h3>
-          <p>控制中心涵盖「翻译引擎」「语言与输入」「空间与引导」「语音与HUD」四大页签，大小、远近、高低、停留秒数与门限均可实时调节。</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">📚</div>
+          <p>控制中心涵盖「翻译引擎」「语言与输入」「空间与引导」「语音与 HUD」四大页签，大小、远近、高低、停留秒数与门限均可实时调节。</p>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="card-icon" aria-hidden="true">📚</div>
           <h3>精简高频中文词库</h3>
           <p>精选 8,757 个规范单字与近 10 万条核心高频词组（共 103,886 条），支持全拼、简拼、混拼与本地自造词动态记忆。</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">🌐</div>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="card-icon" aria-hidden="true">🌐</div>
           <h3>多引擎 AI 实时翻译</h3>
           <p>内置 Google、MyMemory 免费直连，同时支持接入 DeepSeek、Google Gemini 与本地 Ollama，提供自然口语化的跨语对话。</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">📡</div>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="card-icon" aria-hidden="true">📡</div>
           <h3>VRChat OSC 直连 Chatbox</h3>
           <p>通过本地 OSC 端口 9000 直接推送输入状态与译文到角色头顶聊天框，支持仅译文或原文+译文双语对照展示。</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">🎯</div>
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="card-icon" aria-hidden="true">🎯</div>
           <h3>VD / SteamVR 智能射线隔离</h3>
           <p>针对 Virtual Desktop 与原生 SteamVR 控制器射线进行独立优化与防误触隔离，同时提供无头显桌面预览模式。</p>
-        </div>
+        </article>
       </div>
     </section>
 
-    <section id="architecture">
+    <section id="architecture" class="content-section">
       <div class="section-head">
         <h2>v1.3.1 重点打磨与稳定性升级</h2>
         <p>不仅新增语音转文字与空间 HUD，也对 OpenGL 渲染与长时翻译稳定性做了彻底修复。</p>
       </div>
-      <div class="grid-3">
-        <div class="card">
+      <div class="card-grid">
+        <article class="feature-card reveal-card">
+          <div class="step-num">Graphics</div>
           <h3>双缓冲零闪烁 GPU 渲染</h3>
           <p>采用 OpenGL 乒乓双缓冲纹理与 <code>glFinish()</code> 同步，解决悬停移动闪烁与方向翻转；自带右下角系统托盘图标，一键开关或退出。</p>
-        </div>
-        <div class="card">
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="step-num">Performance</div>
           <h3>长时翻译稳定不卡顿</h3>
           <p>重构为单工作线程防抖翻译队列与上限缓存，避免高并发连接堆积；词库精简后专用内存维持 ~130 MB（工作集 ~160 MB）。</p>
-        </div>
-        <div class="card">
+        </article>
+        <article class="feature-card reveal-card">
+          <div class="step-num">Speech AI</div>
           <h3>多语音识别引擎自由切换</h3>
-          <p>可选 Gemini 多模态一步听写意译、Groq Whisper 高速免费额度，或 Google 免Key 单语听写，兼顾零门槛与高精度。</p>
-        </div>
+          <p>可选 Gemini 多模态一步听写意译、Groq Whisper 高速免费额度，或 Google 免 Key 单语听写，兼顾零门槛与高精度。</p>
+        </article>
       </div>
     </section>
 
-    <section id="quickstart">
+    <section id="quickstart" class="content-section">
       <div class="section-head">
         <h2>三步快速启动</h2>
         <p>开箱即用的单文件可执行程序，也提供桌面预览脚本方便无头显调试。</p>
       </div>
-      <div class="steps">
-        <div class="card">
+      <div class="card-grid">
+        <article class="feature-card reveal-card">
           <div class="step-num">Step 01</div>
           <h3>下载发行版</h3>
           <p>前往 GitHub Releases 下载 <code>VRC-TransKey.exe</code>；如需无头显预览，同时下载 <code>启动_桌面预览模式.bat</code>。</p>
-        </div>
-        <div class="card">
+        </article>
+        <article class="feature-card reveal-card">
           <div class="step-num">Step 02</div>
           <h3>开启 VRChat OSC</h3>
           <p>在 VRChat 中打开圆盘菜单 <strong>Options → OSC → Enabled</strong>，允许本地端口 9000 接收 Chatbox 消息。</p>
-        </div>
-        <div class="card">
+        </article>
+        <article class="feature-card reveal-card">
           <div class="step-num">Step 03</div>
           <h3>启动并开始对话</h3>
-          <p>启动 SteamVR 后运行 <code>VRC-TransKey.exe</code>，通过手柄射线召唤空间键盘，输入拼音即可实时翻译发送。</p>
-        </div>
+          <p>启动 SteamVR 后运行 <code>VRC-TransKey.exe</code>，通过手柄射线召唤空间键盘，输入拼音或语音即可实时翻译发送。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="faq" class="content-section">
+      <div class="section-head">
+        <h2>常见问题与技术说明</h2>
+        <p>关于无线串流、内存占用与免费翻译引擎的常见疑问解答。</p>
+      </div>
+      <div class="faq-list">
+        <details name="faq" open>
+          <summary>Virtual Desktop 串流玩 VRChat 时手柄射线会冲突吗？</summary>
+          <div class="faq-body">
+            不会。v1.3.1 内置了 VD / SteamVR 智能射线隔离逻辑，在虚拟键盘激活并指向键帽时自动接管触发判断，避免触发桌面穿透或误点游戏菜单。
+          </div>
+        </details>
+        <details name="faq">
+          <summary>没有 API Key 可以使用翻译和语音转文字吗？</summary>
+          <div class="faq-body">
+            可以。文本翻译内置 Google 与 MyMemory 免费直连通道；语音识别内置免 Key 的 Google 单语听写模式。如果你拥有 DeepSeek、Gemini 或 Groq 免费额度，填入 Key 后可解锁口语化意译与更高精度。
+          </div>
+        </details>
+        <details name="faq">
+          <summary>游戏内队友语音 HUD 翻译是如何捕获音频的？</summary>
+          <div class="faq-body">
+            程序通过 Windows 原生 WASAPI 回环接口捕获系统输出音频（无需安装虚拟声卡），并自动过滤静音片段与设置触发门限，将译文悬浮渲染在头显 HUD 或手腕旁。
+          </div>
+        </details>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="site-footer">
     <div class="container footer-inner">
       <div>VRC-TransKey · MIT License · transkeyvr.top</div>
       <div class="footer-links">
-        <a href="https://github.com/2952151730-svg/vrc-transkey" target="_blank" rel="noopener">GitHub 仓库</a>
-        <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener">Releases 下载</a>
+        <a href="https://github.com/2952151730-svg/vrc-transkey" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+        <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener noreferrer">Releases 下载</a>
+        <a href="mailto:postmaster@transkeyvr.top">联系作者</a>
       </div>
     </div>
   </footer>
+
+  <!-- Native Popovers -->
+  <div id="pop-glass" popover="auto">
+    <h4>Spatial Cyber-Glass 渲染</h4>
+    <p>基于 OpenGL 乒乓双缓冲纹理与 <code>glFinish()</code> 同步，在头显高刷新率下保持字体边缘锐利且零闪烁。</p>
+  </div>
+
+  <div id="pop-osc" popover="auto">
+    <h4>VRChat OSC 本地直连</h4>
+    <p>通过 <code>127.0.0.1:9000</code> UDP 端口实时推送打字提示状态与译文至 Chatbox，不经过任何第三方中转服务器。</p>
+  </div>
+
+  <!-- Native Modal Dialog with closedby="any" light-dismiss -->
+  <dialog id="osc-guide-dialog" closedby="any" aria-labelledby="osc-dialog-title">
+    <div class="dialog-head">
+      <h2 id="osc-dialog-title">OSC 配置与桌面预览快速指南</h2>
+      <form method="dialog">
+        <button type="submit" class="dialog-close" aria-label="关闭弹窗" autofocus>✕</button>
+      </form>
+    </div>
+    <ul class="dialog-steps">
+      <li>
+        <strong>1. 开启游戏 OSC：</strong>进入 VRChat 后按住菜单键打开圆盘，选择 <code>Options → OSC → Enabled</code>（端口默认 <code>9000</code>）。
+      </li>
+      <li>
+        <strong>2. 桌面无头显调试：</strong>没有佩戴头显时，可运行 <code>启动_桌面预览模式.bat</code> 直接在显示器预览键盘排版与翻译效果。
+      </li>
+      <li>
+        <strong>3. 托盘控制：</strong>程序运行后会在 Windows 右下角托盘常驻图标，右键即可呼出设置、重载词库或安全退出。
+      </li>
+    </ul>
+    <div class="dialog-actions">
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary">我知道了</button>
+      </form>
+      <a href="https://github.com/2952151730-svg/vrc-transkey/releases" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        前往下载 v1.3.1
+      </a>
+    </div>
+  </dialog>
+
+  <script type="module">
+    // 1. Progressive enhancement: Popover polyfill only when missing
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js');
+    }
+
+    // 2. Progressive enhancement: Invoker commands fallback (command / commandfor)
+    const dialog = document.getElementById('osc-guide-dialog');
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.querySelectorAll('[command="show-modal"][commandfor]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.getAttribute('commandfor'));
+          target?.showModal();
+        });
+      });
+    }
+
+    // 3. Light-dismiss fallback for <dialog closedby="any"> (Safari etc.)
+    if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutside = (e, el) => {
+        const r = el.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutside(e, dialog);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutside(e, dialog)) closeTopLayer(dialog);
+      });
+    }
+
+    // 4. Top-layer exit animation fallback when overlay / discrete display transition is unsupported
+    let supportsDisplayTransition;
+    function canTransitionDisplay() {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+      }
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+      return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+    }
+
+    async function closeTopLayer(element) {
+      if (!supportsTopLayerExit()) {
+        element.setAttribute('data-closing', '');
+        const animations = element.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 600)),
+          ]);
+        }
+        if (!element.hasAttribute('data-closing')) return;
+        element.removeAttribute('data-closing');
+      }
+      element.close();
+    }
+
+    dialog?.addEventListener('cancel', (event) => {
+      if (!supportsTopLayerExit()) {
+        event.preventDefault();
+        closeTopLayer(dialog);
+      }
+    });
+
+    // 5. Scroll-driven reveal fallback for browsers without view() timeline
+    if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)') &&
+        matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      const cards = document.querySelectorAll('.reveal-card');
+      cards.forEach((el) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(16px)';
+        el.style.transition = 'opacity 0.45s ease-out, transform 0.45s ease-out';
+      });
+      const observer = new IntersectionObserver((entries, obs) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+            obs.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.12 });
+      cards.forEach((el) => observer.observe(el));
+    }
+
+    // 6. Lightweight interactive feedback on simulated VR keycaps
+    const keysContainer = document.querySelector('.preview-keys');
+    keysContainer?.addEventListener('click', (e) => {
+      const key = e.target.closest('.keycap');
+      if (!key) return;
+      keysContainer.querySelectorAll('.keycap.glow').forEach((k) => k.classList.remove('glow'));
+      key.classList.add('glow');
+    });
+  </script>
 </body>
 </html>
