@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About TransKey Studio — Spatial Computing &amp; Real-Time AI Translation</title>
+  <meta name="description" content="Learn about TransKey Studio, founder Haotian Lei, and our mission to build cloud-powered real-time AI translation and spatial input tools for SteamVR and VRChat.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #060913;
+      --bg-surface: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-violet: #818cf8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      background-image:
+        radial-gradient(60% 45% at 18% 0%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(50% 40% at 85% 12%, rgba(129, 140, 248, 0.12), transparent 70%);
+      color: var(--text-primary);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: min(100% - 2.5rem, 880px); margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(6, 9, 19, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 1rem 0;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; color: var(--text-primary); }
+    .nav-links { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text-primary); text-decoration: none; }
+    main { padding: 3.5rem 0 4.5rem; }
+    h1 { font-size: clamp(2rem, 4vw, 2.75rem); margin: 0 0 1rem; line-height: 1.2; }
+    h2 { font-size: 1.35rem; margin: 0 0 0.75rem; color: var(--text-primary); }
+    p { color: var(--text-muted); margin: 0 0 1rem; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1rem; }
+    .meta-item { background: rgba(6, 9, 19, 0.55); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 1rem; }
+    .meta-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .meta-val { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin-top: 0.25rem; }
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.75rem 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+    .footer-links { display: flex; gap: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <img src="logo.png" alt="TransKey Studio" width="28" height="28">
+        <span>TransKey Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>About TransKey Studio</h1>
+    <p>Building low-latency spatial computing interfaces and cloud-powered AI communication infrastructure for the global VR ecosystem.</p>
+
+    <section class="card">
+      <h2>Our Mission</h2>
+      <p>
+        Social VR platforms bring together millions of users across languages every day, yet typing and translating inside a headset remains slow and fragmented.
+        <strong>TransKey Studio</strong> develops <strong>VRC-TransKey</strong>—a lightweight OpenVR spatial keyboard, voice-to-text transmitter, and real-time AI translation HUD engineered for SteamVR, Virtual Desktop, and VRChat.
+      </p>
+      <p>
+        We are expanding VRC-TransKey from a standalone desktop client into a hybrid cloud SaaS platform featuring managed low-latency AI translation, real-time multimodal speech-to-text relays, and cloud-synced personal dictionaries powered by modern cloud infrastructure and Google Gemini models.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Leadership &amp; Company Information</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-label">Company</div>
+          <div class="meta-val">TransKey Studio</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Founder &amp; Lead Engineer</div>
+          <div class="meta-val">Haotian Lei</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Product</div>
+          <div class="meta-val">VRC-TransKey (v1.3.1+)</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Contact Email</div>
+          <div class="meta-val"><a href="mailto:founder@transkeyvr.top">founder@transkeyvr.top</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Cloud Roadmap</h2>
+      <p>
+        <strong>Q4 2026 – Q1 2027:</strong> Launch TransKey Cloud Pro—zero-setup managed AI translation and speech recognition endpoints with regional edge routing, custom terminology memory, and cross-device profile synchronization.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 TransKey Studio · transkeyvr.top</div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="/terms.html">Terms of Service</a>
+        <a href="mailto:founder@transkeyvr.top">founder@transkeyvr.top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

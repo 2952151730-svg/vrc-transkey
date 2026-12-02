@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms of Service — TransKey Studio</title>
+  <meta name="description" content="Terms of Service for TransKey Studio and VRC-TransKey.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #060913;
+      --bg-surface: rgba(15, 23, 42, 0.78);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    a { color: var(--accent-cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { width: min(100% - 2.5rem, 840px); margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border-subtle); padding: 1rem 0; background: rgba(6, 9, 19, 0.85); }
+    .nav { display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; color: var(--text-primary); }
+    .nav-links { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+    .nav-links a { color: var(--text-muted); }
+    main { padding: 3rem 0 4rem; }
+    h1 { font-size: 2rem; margin: 0 0 0.5rem; }
+    h2 { font-size: 1.2rem; margin: 1.75rem 0 0.5rem; }
+    p { color: var(--text-muted); margin: 0 0 1rem; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 2rem; margin-top: 1.5rem; }
+    footer { border-top: 1px solid var(--border-subtle); padding: 1.75rem 0; color: var(--text-muted); font-size: 0.9rem; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+    .footer-links { display: flex; gap: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <img src="logo.png" alt="TransKey Studio" width="28" height="28">
+        <span>TransKey Studio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Terms of Service</h1>
+    <p>Effective Date: December 2, 2026 · TransKey Studio</p>
+
+    <div class="card">
+      <h2>1. Software License &amp; Cloud Services</h2>
+      <p>
+        The VRC-TransKey desktop client is distributed under the MIT License and provided "as is", without warranty of any kind. Optional managed cloud features (TransKey Cloud Pro) are subject to fair-use rate limits.
+      </p>
+
+      <h2>2. Acceptable Use</h2>
+      <p>
+        Users are responsible for complying with VRChat's Terms of Service, SteamVR guidelines, and the usage policies of any third-party AI or speech recognition APIs configured in the application.
+      </p>
+
+      <h2>3. Contact</h2>
+      <p>
+        For legal or terms inquiries, please email
+        <a href="mailto:founder@transkeyvr.top">founder@transkeyvr.top</a>.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 TransKey Studio · transkeyvr.top</div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy Policy</a>
+        <a href="mailto:founder@transkeyvr.top">founder@transkeyvr.top</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
